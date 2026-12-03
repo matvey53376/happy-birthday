@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Испытание для Ильи</title>
+<style>
+body { background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%); color: #333; font-family: Arial, sans-serif; text-align: center; padding-top: 20px; margin: 0; min-height: 100vh; position: relative; overflow-x: hidden; }
+h1 { color: #fff; text-shadow: 2px 2px 0 #f39c12; margin-bottom: 5px; font-size: 24px; z-index: 2; position: relative; }
+.subtitle { color: #fff; text-shadow: 1px 1px 2px #2980b9; margin-bottom: 15px; font-size: 13px; z-index: 2; position: relative; }
+.game { background: rgba(255,255,255,0.9); padding: 20px; border-radius: 20px; width: 90%; max-width: 400px; margin: 0 auto; box-shadow: 0 10px 20px rgba(0,0,0,0.2); position: relative; z-index: 2; }
+.slot { border: 3px dashed #3498db; min-height: 60px; padding: 10px; margin-bottom: 20px; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; background: #ecf0f1; }
+.word { background: #f39c12; color: #fff; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-weight: bold; user-select: none; box-shadow: 0 3px 0 #d35400; font-size: 15px; }
+.word:active { transform: translateY(3px); box-shadow: none; }
+.word.placed { background: #95a5a6; box-shadow: 0 2px 0 #7f8c8d; cursor: default; }
+#source { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+#win { display: none; background: #27ae60; color: #fff; padding: 20px; border-radius: 15px; margin-top: 20px; font-size: 20px; width: 90%; max-width: 400px; margin-left: auto; margin-right: auto; position: relative; z-index: 2; box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+@keyframes pulse { 0% { transform: scale(1); } 100% { transform: scale(1.1); } }
+.sun { position: absolute; top: 40px; right: 40px; width: 80px; height: 80px; background: #ffdf00; border-radius: 50%; box-shadow: 0 0 40px #ffdf00; animation: pulse 3s infinite alternate; z-index: 1; }
+</style>
+</head>
+<body>
+<div class="sun"></div>
+<h1>🎓 Испытание для Ильи</h1>
+<div class="subtitle">Собери правильный ответ. 4 уровня: Литература и Математика (10 класс).</div>
+<div class="game">
+    <div id="levelTitle" style="font-weight:bold; color:#e67e22; margin-bottom:10px;">Уровень 1</div>
+    <div id="hintText" style="font-style:italic; color:#2980b9; margin-bottom:15px;"></div>
+    <div class="slot" id="target"></div>
+    <div id="source"></div>
+</div>
+<div id="win">🎉 ПОБЕДА! 🎉<br><br>С Днём Рождения, Илья!<br>Ты — лучший брат на свете!</div>
+<script>
+const levels = [
+    { title: "Уровень 1: Пушкин", hint: "«Евгений Онегин»", words: ["Мой", "дядя", "самых", "честных", "правил,", "Когда", "не", "в", "шутку", "занемог,"], mixed: ["честных", "не", "Мой", "занемог,", "правил,", "в", "дядя", "самых", "Когда", "шутку"] },
+    { title: "Уровень 2: Математика", hint: "2 в 5 степени", words: ["2", "^", "5", "=", "32"], mixed: ["5", "=", "2", "32", "^"] },
+    { title: "Уровень 3: Лермонтов", hint: "«Герой нашего времени»", words: ["История", "души", "человеческой", "едва", "ли", "не", "любопытнее", "истории", "народа."], mixed: ["души", "История", "ли", "народа.", "человеческой", "не", "истории", "едва", "любопытнее"] },
+    { title: "Уровень 4: Тригонометрия", hint: "Основное тождество", words: ["sin^2(x)", "+", "cos^2(x)", "=", "1"], mixed: ["cos^2(x)", "=", "sin^2(x)", "1", "+"] }
+];
+let currentLevel = 0;
+let currentWords = [];
+const target = document.getElementById('target');
+const source = document.getElementById('source');
+const title = document.getElementById('levelTitle');
+const hint = document.getElementById('hintText');
+function loadLevel() {
+    if (currentLevel >= levels.length) {
+        document.querySelector('.game').style.display = 'none';
+      document.getElementById('win').style.display = 'block';
+        return;
+    }
+    title.innerText = levels[currentLevel].title;
+    hint.innerText = levels[currentLevel].hint;
+    target.innerHTML = '';
+    source.innerHTML = '';
+    currentWords = [];
+    levels[currentLevel].mixed.forEach(wordText => {
+        const div = document.createElement('div');
+        div.className = 'word';
+        div.innerText = wordText;
+        div.onclick = () => move(div, wordText);
+        source.appendChild(div);
+    });
+}
+
+function move(el, text) {
+    if (el.classList.contains('placed')) return;
+    const expectedWord = levels[currentLevel].words[currentWords.length];
+    if (text !== expectedWord) return;
+    el.classList.add('placed');
+    el.onclick = null;
+    target.appendChild(el);
+    currentWords.push(text);
+    if (currentWords.length === levels[currentLevel].words.length) {
+        setTimeout(() => { currentLevel++; loadLevel(); }, 1000);
+    }
+}
+loadLevel();
+</script>
+</body>
+</html>
